@@ -6,11 +6,10 @@ Usage : python extraire.py https://www.instagram.com/reel/XXXX/
 Étapes : téléchargement (yt-dlp) -> images de la vidéo (ffmpeg) -> transcription du son
 (faster-whisper) -> rédaction de la recette par Claude (légende + transcription + images)
 -> photo du plat fini extraite de la vidéo.
-Nécessite ANTHROPIC_API_KEY dans l'environnement.
+Nécessite Claude Code (commande claude) connecté à un abonnement Claude (CLAUDE_CODE_OAUTH_TOKEN).
 """
-import base64, datetime, glob, html, json, os, re, subprocess, sys, tempfile, urllib.request
+import datetime, glob, html, json, os, re, shutil, subprocess, sys, tempfile, urllib.request
 
-import anthropic
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 CATEGORIES = ["Entrée", "Plat", "Dessert", "Sauce", "Végétarien", "Weight Watcher", "Faible calories"]
@@ -120,33 +119,33 @@ Tu reçois la légende du post, la transcription horodatée de ce qui est dit, e
 - is_recipe : false si le post n'est pas une recette (remplis alors le reste au mieux)."""
 
 
-def ask_claude(caption, author, transcript, frame_list):
-    client = anthropic.Anthropic()
-    content = [{"type": "text", "text": f"Auteur : {author or 'inconnu'}\n\nLégende du post :\n{caption or '(vide)'}\n\n"
-                                       f"Transcription :\n{transcript or '(pas de son exploitable)'}"}]
+def ask_claude(caption, author, transcript, frame_list, work):
+    """Appelle Claude Code (claude -p) avec l'abonnement Claude : aucun coût par recette."""
+    imgs = []
     for i, (t, f) in enumerate(frame_list, 1):
-        with open(f, "rb") as fh:
-            data = base64.standard_b64encode(fh.read()).decode()
-        content.append({"type": "text", "text": f"Image {i} (≈{t:.0f} s)"})
-        content.append({"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": data}})
-    content.append({"type": "text", "text": "Rédige la fiche recette."})
-
-    resp = client.beta.messages.create(
-        model="claude-opus-5-5",
-        max_tokens=16000,
-        betas=["server-side-fallback-2026-07-01"],
-        fallbacks="default",
-        output_config={"effort": "medium", "format": {"type": "json_schema", "schema": SCHEMA}},
-        system=SYSTEM,
-        messages=[{"role": "user", "content": content}],
-    )
-    if resp.stop_reason == "refusal":
-        sys.exit("Claude a refusé la demande.")
-    if resp.stop_reason == "max_tokens":
-        sys.exit("Réponse tronquée (max_tokens).")
-    text = next(b.text for b in resp.content if b.type == "text")
-    log(f"Claude : {resp.usage.input_tokens} jetons en entrée, {resp.usage.output_tokens} en sortie")
-    return json.loads(text)
+        dst = os.path.join(work, f"image_{i:02d}_{t:.0f}s.jpg")
+        shutil.copyfile(f, dst)
+        imgs.append(f"- Image {i} (≈{t:.0f} s) : {os.path.basename(dst)}")
+    with open(os.path.join(work, "post.txt"), "w", encoding="utf-8") as fh:
+        fh.write(f"Auteur : {author or 'inconnu'}\n\nLégende du post :\n{caption or '(vide)'}\n\n"
+                 f"Transcription :\n{transcript or '(pas de son exploitable)'}\n")
+    prompt = (SYSTEM + "\n\nDans le dossier courant : post.txt (légende et transcription) et les images de la vidéo :\n"
+              + "\n".join(imgs) + "\n\nLis post.txt puis regarde toutes les images, et rédige la fiche recette.")
+    cmd = ["claude", "-p", prompt, "--output-format", "json", "--json-schema", json.dumps(SCHEMA),
+           "--tools", "Read", "--allowedTools", "Read", "--model", os.environ.get("CLAUDE_MODEL", "opus"),
+           "--max-turns", "60", "--no-session-persistence"]
+    p = subprocess.run(cmd, cwd=work, capture_output=True, text=True, timeout=900)
+    if p.returncode != 0:
+        sys.exit(f"Claude Code a échoué :\n{p.stderr[-2000:]}\n{p.stdout[-2000:]}")
+    out = json.loads(p.stdout)
+    data = out.get("structured_output")
+    if data is None:  # repli : JSON dans le texte de la réponse
+        m = re.search(r"\{.*\}", out.get("result", ""), re.S)
+        if not m:
+            sys.exit(f"Réponse inattendue de Claude :\n{p.stdout[-2000:]}")
+        data = json.loads(m.group(0))
+    log(f"Claude : {out.get('num_turns', '?')} tours")
+    return data
 
 
 def main():
@@ -168,7 +167,7 @@ def main():
         urllib.request.urlretrieve(thumb, f"{work}/thumb.jpg")
         frame_list = [(0, f"{work}/thumb.jpg")]
 
-    r = ask_claude(caption, author, transcript, frame_list)
+    r = ask_claude(caption, author, transcript, frame_list, work)
     if not r.pop("is_recipe"):
         log("attention : Claude estime que ce post n'est pas une recette")
 
