@@ -82,10 +82,17 @@ def duration(video):
 def frames(video, work, dur):
     step = max(2.0, dur / MAX_FRAMES)
     os.makedirs(f"{work}/f", exist_ok=True)
-    subprocess.run(["ffmpeg", "-v", "error", "-i", video, "-vf", f"fps=1/{step},scale=480:-2", "-q:v", "4",
-                    f"{work}/f/%03d.jpg"], check=True)
-    files = sorted(glob.glob(f"{work}/f/*.jpg"))
-    return [(round(i * step + step / 2, 1), f) for i, f in enumerate(files)]
+    # Chaque image est extraite à un instant précis : la photo finale (même instant, pleine taille)
+    # est ainsi exactement celle que Claude a choisie.
+    out, t, i = [], step / 2, 1
+    while t < dur:
+        f = f"{work}/f/{i:03d}.jpg"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{t:.2f}", "-i", video, "-frames:v", "1",
+                        "-vf", "scale=480:-2", "-q:v", "4", f], check=True)
+        if os.path.exists(f):
+            out.append((round(t, 2), f))
+        t, i = t + step, i + 1
+    return out
 
 
 def transcribe(video):
@@ -208,7 +215,7 @@ def main():
     hero = min(max(r.pop("hero_frame"), 1), len(frame_list)) if frame_list else 0
     if video and hero:
         t = frame_list[hero - 1][0]
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(t), "-i", video, "-frames:v", "1", "-q:v", "3",
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{t:.2f}", "-i", video, "-frames:v", "1", "-q:v", "3",
                         out_img], check=True)
     elif frame_list:
         os.replace(frame_list[0][1], out_img)
