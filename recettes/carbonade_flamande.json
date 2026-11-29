@@ -1,0 +1,34 @@
+{
+  "title": "Carbonade flamande",
+  "description": "Recette de Theo Lignani (@chef_theo_lignani) sur Instagram.",
+  "quantity": "8 à 10 personnes",
+  "preparationTime": "30 min",
+  "cookingTime": "3 h",
+  "totalTime": "210",
+  "ingredients": [
+    "1,2 kg de plat de côte",
+    "1,2 kg de paleron de bœuf",
+    "4 oignons",
+    "4 gousses d'ail",
+    "200 g de lard fumé",
+    "1,5 L de bière brune",
+    "50 cl de bière à la cerise",
+    "4 tranches de pain d'épices",
+    "Moutarde",
+    "1 bouquet garni",
+    "Sel, poivre, beurre ou huile pour la cuisson"
+  ],
+  "instructions": [
+    "1. Couper le plat de côte et le paleron en gros cubes. Saler et poivrer.",
+    "2. Dans une cocotte allant au four, faire dorer la viande par petites quantités dans un peu de matière grasse. Réserver.",
+    "3. Faire revenir le lard fumé coupé en lardons, puis les oignons émincés et l'ail haché jusqu'à ce qu'ils soient fondants.",
+    "4. Remettre la viande dans la cocotte, verser la bière brune et la bière à la cerise, ajouter le bouquet garni.",
+    "5. Tartiner les tranches de pain d'épices de moutarde et les déposer sur le dessus.",
+    "6. Couvrir et cuire environ 3 heures au four à 150 °C (ou laisser mijoter à feu doux).",
+    "7. Retirer le bouquet garni, mélanger pour que le pain d'épices épaississe la sauce, rectifier l'assaisonnement et servir."
+  ],
+  "notes": "La légende Instagram donne les ingrédients et la cuisson (3 h à 150 °C au four ou à feu doux). Les étapes 1 à 5 et 7 sont reconstituées selon la méthode classique de la carbonade, car le détail est montré dans la vidéo.",
+  "url": "https://www.instagram.com/p/DgDO_8fsG4q/",
+  "categories": ["Plat"],
+  "keywords": ["boeuf", "bière", "mijoté", "flamand"]
+}
