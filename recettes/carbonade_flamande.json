@@ -2,9 +2,9 @@
   "title": "Carbonade flamande",
   "description": "Recette de Theo Lignani (@chef_theo_lignani) sur Instagram.",
   "quantity": "8 à 10 personnes",
-  "preparationTime": "30 min",
+  "preparationTime": "45 min",
   "cookingTime": "3 h",
-  "totalTime": "210",
+  "totalTime": "225",
   "ingredients": [
     "1,2 kg de plat de côte",
     "1,2 kg de paleron de bœuf",
@@ -16,18 +16,23 @@
     "4 tranches de pain d'épices",
     "Moutarde",
     "1 bouquet garni",
-    "Sel, poivre, beurre ou huile pour la cuisson"
+    "1 belle noix de beurre",
+    "Sel, poivre",
+    "Persil haché (pour servir)",
+    "Frites (pour servir)"
   ],
   "instructions": [
-    "1. Couper le plat de côte et le paleron en gros cubes. Saler et poivrer.",
-    "2. Dans une cocotte allant au four, faire dorer la viande par petites quantités dans un peu de matière grasse. Réserver.",
-    "3. Faire revenir le lard fumé coupé en lardons, puis les oignons émincés et l'ail haché jusqu'à ce qu'ils soient fondants.",
-    "4. Remettre la viande dans la cocotte, verser la bière brune et la bière à la cerise, ajouter le bouquet garni.",
-    "5. Tartiner les tranches de pain d'épices de moutarde et les déposer sur le dessus.",
-    "6. Couvrir et cuire environ 3 heures au four à 150 °C (ou laisser mijoter à feu doux).",
-    "7. Retirer le bouquet garni, mélanger pour que le pain d'épices épaississe la sauce, rectifier l'assaisonnement et servir."
+    "1. Couper le plat de côte et le paleron en gros cubes, en gardant le gras et les os du plat de côte. Saler généreusement.",
+    "2. Dans une grande poêle bien chaude, saisir la viande par fournées jusqu'à ce qu'elle soit bien colorée sur toutes les faces. La transférer au fur et à mesure dans une grande cocotte.",
+    "3. Émincer les oignons et hacher l'ail. Les faire revenir dans la même poêle, sans la nettoyer, pour décoller les sucs de la viande.",
+    "4. Ajouter le lard fumé coupé en lardons, puis une belle noix de beurre. Laisser compoter jusqu'à ce que les oignons soient fondants et dorés.",
+    "5. Déglacer avec la bière à la cerise (kriek) et laisser réduire quelques minutes.",
+    "6. Verser les oignons et leur jus sur la viande dans la cocotte, puis couvrir avec la bière brune.",
+    "7. Tartiner généreusement de moutarde les tranches de pain d'épices et les poser sur le dessus, côté moutarde vers le bas. Ajouter le bouquet garni et poivrer.",
+    "8. Cuire environ 3 heures au four à 150 °C, ou à feu doux sur le feu : le pain d'épices fond et épaissit la sauce, la viande doit s'effilocher à la fourchette.",
+    "9. Retirer le bouquet garni, rectifier l'assaisonnement. Servir parsemé de persil, avec des frites."
   ],
-  "notes": "La légende Instagram donne les ingrédients et la cuisson (3 h à 150 °C au four ou à feu doux). Les étapes 1 à 5 et 7 sont reconstituées selon la méthode classique de la carbonade, car le détail est montré dans la vidéo.",
+  "notes": "Étapes relevées dans la vidéo du reel (oignons dans les sucs de la viande, lardons et beurre, déglaçage à la kriek, bière brune, pain d'épices à la moutarde) et cuisson indiquée dans la légende. Bières utilisées dans la vidéo : Lindemans Kriek et Pelforth brune. L'ail figure dans la liste mais n'apparaît pas à l'image : il est ajouté avec les oignons.",
   "url": "https://www.instagram.com/p/DgDO_8fsG4q/",
   "categories": ["Plat"],
   "keywords": ["boeuf", "bière", "mijoté", "flamand"]
