@@ -105,5 +105,5 @@ for slug, r in recipes:
     '<!doctype html><html lang="fr"><head><meta charset="utf-8">'
     '<meta name="viewport" content="width=device-width,initial-scale=1"><title>Recettes</title>'
     '<style>body{font:17px/1.6 system-ui,sans-serif;max-width:680px;margin:0 auto;padding:16px}</style>'
-    f'</head><body><h1>Recettes</h1><ul>{"".join(items)}</ul></body></html>', encoding="utf-8")
+    f'</head><body><h1>Recettes</h1><p><a href="ajouter/">+ Ajouter une recette</a></p><ul>{"".join(items)}</ul></body></html>', encoding="utf-8")
 print(f"{len(items)} recette(s) générée(s) dans {OUT}")

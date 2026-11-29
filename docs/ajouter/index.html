@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ajouter une recette</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#b4532a">
+<style>
+  :root{--bg:#fbf6ef;--card:#fff;--ink:#2a211b;--muted:#7a6a5e;--accent:#b4532a;--accent-ink:#fff;--ok:#2f7d4a;--err:#b3261e;--line:#eadfd3}
+  @media (prefers-color-scheme:dark){:root{--bg:#1c1714;--card:#27201b;--ink:#f3ebe3;--muted:#b5a597;--accent:#e07a4a;--accent-ink:#1c1714;--ok:#6cc58b;--err:#ff8a80;--line:#3a2f27}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px 32px}
+  main{max-width:520px;margin:0 auto}
+  h1{font-size:1.5rem;margin:.4em 0 .8em;display:flex;gap:.4em;align-items:center}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px}
+  label{display:block;font-weight:600;margin-bottom:6px}
+  input{width:100%;font:inherit;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+  button{font:inherit;font-weight:600;border:0;border-radius:12px;padding:13px 16px;width:100%;margin-top:12px;background:var(--accent);color:var(--accent-ink);cursor:pointer}
+  button.secondary{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+  button:disabled{opacity:.5}
+  .muted{color:var(--muted);font-size:.92rem}
+  .status{display:flex;gap:12px;align-items:flex-start}
+  .spin{width:22px;height:22px;flex:none;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:s 1s linear infinite;margin-top:2px}
+  @keyframes s{to{transform:rotate(360deg)}}
+  .url{word-break:break-all;font-weight:600;color:var(--ok);margin:8px 0 0}
+  .err{color:var(--err)}
+  ol{padding-left:1.2em;margin:.4em 0} li{margin:.3em 0}
+  a{color:var(--accent)}
+  .hist a{display:block;padding:8px 0;border-top:1px solid var(--line);text-decoration:none;color:var(--ink)}
+  .hist a:first-child{border-top:0}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <h1>🍲 Ajouter une recette</h1>
+
+  <!-- Configuration (une seule fois) -->
+  <section class="card" id="setup" hidden>
+    <label for="tok">Jeton GitHub</label>
+    <ol class="muted">
+      <li><a id="toklink" target="_blank" rel="noopener">Créer le jeton sur GitHub</a></li>
+      <li><b>Repository access</b> : « Only select repositories » → <b>recettes</b></li>
+      <li><b>Permissions</b> → Repository → <b>Issues : Read and write</b></li>
+      <li>« Generate token », copier, coller ci-dessous.</li>
+    </ol>
+    <input id="tok" type="password" autocomplete="off" placeholder="github_pat_…">
+    <button id="savetok">Enregistrer sur ce téléphone</button>
+    <p class="muted">Le jeton reste uniquement dans ce navigateur. Il permet seulement de créer des demandes dans ton dépôt <b>recettes</b>.</p>
+  </section>
+
+  <!-- Saisie -->
+  <section class="card" id="form" hidden>
+    <label for="ig">Lien Instagram</label>
+    <input id="ig" type="url" inputmode="url" placeholder="https://www.instagram.com/reel/…">
+    <button id="go">Extraire la recette</button>
+    <p class="muted">Astuce : installe cette page (menu ⋮ → « Ajouter à l'écran d'accueil »), puis dans Instagram : <b>Partager → Recettes</b>.</p>
+  </section>
+
+  <!-- Suivi -->
+  <section class="card" id="job" hidden>
+    <div class="status"><div class="spin" id="spin"></div><div><div id="msg"></div><div class="muted" id="sub"></div></div></div>
+    <div id="done" hidden>
+      <p class="url" id="url"></p>
+      <button id="copy">Copier le lien</button>
+      <button class="secondary" id="open">Voir la recette</button>
+      <p class="muted">Dans My Recipe Box : « Ajouter depuis internet », puis coller.</p>
+    </div>
+  </section>
+
+  <section class="card" id="histcard" hidden>
+    <label>Dernières recettes</label>
+    <div class="hist" id="hist"></div>
+  </section>
+
+  <p class="muted"><a href="../">Toutes les recettes</a> · <a href="#" id="forget">Changer de jeton</a></p>
+</main>
+
+<script>
+const REPO = "Puuyi/recettes";
+const API = "https://api.github.com/repos/" + REPO;
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  del(k) { try { localStorage.removeItem(k); } catch {} },
+};
+const IG = /https?:\/\/(?:www\.)?instagram\.com\/(?:[\w.]+\/)?(?:p|reel|reels|tv)\/[A-Za-z0-9_-]+/;
+
+$("toklink").href = "https://github.com/settings/personal-access-tokens/new?name=Recettes%20(t%C3%A9l%C3%A9phone)&description=Ajout%20de%20recettes%20depuis%20le%20t%C3%A9l%C3%A9phone&target_name=Puuyi&expires_in=366&issues=write";
+
+function gh(path, opts = {}) {
+  return fetch(API + path, {
+    ...opts,
+    headers: { "Authorization": "Bearer " + store.get("token", ""), "Accept": "application/vnd.github+json",
+               "X-GitHub-Api-Version": "2022-11-28", ...(opts.body ? { "Content-Type": "application/json" } : {}) },
+  });
+}
+
+function show(section) { for (const id of ["setup", "form"]) $(id).hidden = id !== section; }
+function status(msg, sub = "", spinning = true) { $("job").hidden = false; $("msg").textContent = msg; $("sub").textContent = sub; $("spin").hidden = !spinning; }
+
+function renderHistory() {
+  const h = store.get("history", []);
+  $("histcard").hidden = !h.length;
+  $("hist").innerHTML = "";
+  for (const r of h.slice(0, 8)) {
+    const a = document.createElement("a"); a.href = r.page; a.textContent = r.title || r.page; $("hist").append(a);
+  }
+}
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+async function follow(issue, started) {
+  // Attend le commentaire du robot dans l'issue (succès : lien de la page, échec : lien vers le journal).
+  for (;;) {
+    const secs = Math.round((Date.now() - started) / 1000);
+    status("Extraction en cours…", `Vidéo, transcription et rédaction par Claude — ${Math.floor(secs / 60)} min ${secs % 60} s (2 à 4 min en général)`);
+    const r = await gh(`/issues/${issue}/comments`);
+    if (r.status === 401) { store.del("token"); throw new Error("Jeton refusé par GitHub : enregistre-le à nouveau."); }
+    if (r.ok) {
+      for (const c of await r.json()) {
+        const page = (c.body.match(/https:\/\/puuyi\.github\.io\/recettes\/[^\s)]+/) || [])[0];
+        if (page) return { page, title: (c.body.match(/« (.+?) »/) || [])[1] || "" };
+        if (/échoué/.test(c.body)) throw new Error("L'extraction a échoué. " + ((c.body.match(/https:\/\/\S+/) || [""])[0]));
+      }
+    }
+    if (secs > 900) throw new Error("Pas de réponse après 15 minutes.");
+    await sleep(8000);
+  }
+}
+
+async function waitOnline(page) {
+  for (let i = 0; i < 40; i++) {
+    status("Publication de la page…", "Encore quelques secondes");
+    try { const r = await fetch(page + "?v=" + Date.now(), { cache: "no-store" }); if (r.ok) return; } catch {}
+    await sleep(5000);
+  }
+}
+
+async function run(link) {
+  $("go").disabled = true; $("done").hidden = true;
+  try {
+    let job = store.get("job", null);
+    if (!job || job.link !== link) {
+      status("Envoi de la demande…");
+      const r = await gh("/issues", { method: "POST", body: JSON.stringify({ title: "Recette " + link }) });
+      if (r.status === 401) { store.del("token"); throw new Error("Jeton refusé par GitHub : enregistre-le à nouveau."); }
+      if (!r.ok) throw new Error(`GitHub a refusé la demande (${r.status}). Vérifie que le jeton a « Issues : Read and write » sur recettes.`);
+      job = { link, issue: (await r.json()).number, started: Date.now() };
+      store.set("job", job);
+    }
+    const res = await follow(job.issue, job.started);
+    await waitOnline(res.page);
+    store.del("job");
+    const h = store.get("history", []).filter(x => x.page !== res.page);
+    store.set("history", [res, ...h].slice(0, 20));
+    renderHistory();
+    status(res.title ? `« ${res.title} » est prête` : "Recette prête", "", false);
+    $("url").textContent = res.page; $("done").hidden = false;
+    try { await navigator.clipboard.writeText(res.page); $("sub").textContent = "Lien copié."; } catch {}
+  } catch (e) {
+    status("Oups", "", false); $("sub").innerHTML = ""; $("sub").append(e.message); $("sub").classList.add("err");
+    if (!store.get("token", "")) show("setup");
+  } finally { $("go").disabled = false; }
+}
+
+$("savetok").onclick = () => {
+  const t = $("tok").value.replace(/\s+/g, "");
+  if (!t) return;
+  store.set("token", t); $("tok").value = ""; show("form"); start();
+};
+$("go").onclick = () => {
+  const m = $("ig").value.match(IG);
+  if (!m) { status("Lien non reconnu", "Colle un lien de post ou de reel Instagram.", false); return; }
+  run(m[0]);
+};
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText($("url").textContent); $("copy").textContent = "Copié ✓"; setTimeout(() => $("copy").textContent = "Copier le lien", 2000); } catch {}
+};
+$("open").onclick = () => window.open($("url").textContent, "_blank");
+$("forget").onclick = e => { e.preventDefault(); store.del("token"); show("setup"); };
+
+function start() {
+  // Lien reçu par le menu Partager (share_target) ou par ?url=
+  const p = new URLSearchParams(location.search);
+  const shared = [p.get("url"), p.get("text"), p.get("title")].join(" ").match(IG);
+  if (shared) { $("ig").value = shared[0]; history.replaceState(null, "", location.pathname); run(shared[0]); return; }
+  const job = store.get("job", null);  // reprise si l'app a été fermée pendant l'extraction
+  if (job && Date.now() - job.started < 20 * 60 * 1000) { $("ig").value = job.link; run(job.link); }
+}
+
+renderHistory();
+if (store.get("token", "")) { show("form"); start(); } else { show("setup"); }
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>

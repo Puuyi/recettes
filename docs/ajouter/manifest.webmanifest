@@ -1,0 +1,21 @@
+{
+  "name": "Recettes",
+  "short_name": "Recettes",
+  "description": "Ajouter une recette Instagram à My Recipe Box",
+  "id": "/recettes/ajouter/",
+  "start_url": "/recettes/ajouter/",
+  "scope": "/recettes/ajouter/",
+  "display": "standalone",
+  "background_color": "#fbf6ef",
+  "theme_color": "#b4532a",
+  "lang": "fr",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ],
+  "share_target": {
+    "action": "/recettes/ajouter/",
+    "method": "GET",
+    "params": {"title": "title", "text": "text", "url": "url"}
+  }
+}
