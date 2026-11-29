@@ -93,9 +93,21 @@ def transcribe(video):
         from faster_whisper import WhisperModel
     except ImportError:
         return ""
-    model = WhisperModel(os.environ.get("WHISPER_MODEL", "small"), device="cpu", compute_type="int8")
-    segs, info = model.transcribe(video, vad_filter=True)
-    lines = [f"[{s.start:.0f}s] {s.text.strip()}" for s in segs]
+    import numpy as np
+    # Décodage du son par ffmpeg (16 kHz mono) : évite la dépendance de faster-whisper à PyAV.
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", video, "-vn", "-ac", "1", "-ar", "16000", "-f", "s16le", "-"],
+                         capture_output=True).stdout
+    if not raw:
+        log("pas de piste audio")
+        return ""
+    audio = np.frombuffer(raw, np.int16).astype(np.float32) / 32768.0
+    try:
+        model = WhisperModel(os.environ.get("WHISPER_MODEL", "small"), device="cpu", compute_type="int8")
+        segs, info = model.transcribe(audio, vad_filter=True)
+        lines = [f"[{s.start:.0f}s] {s.text.strip()}" for s in segs]
+    except Exception as e:  # la recette peut se faire sans le son
+        log(f"transcription impossible ({e.__class__.__name__}: {e})")
+        return ""
     log(f"transcription : {len(lines)} segments, langue {info.language}")
     return "\n".join(lines)
 
