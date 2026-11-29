@@ -8,7 +8,7 @@ Usage : python extraire.py https://www.instagram.com/reel/XXXX/
 -> photo du plat fini extraite de la vidéo.
 Nécessite Claude Code (commande claude) connecté à un abonnement Claude (CLAUDE_CODE_OAUTH_TOKEN).
 """
-import datetime, glob, html, json, os, re, shutil, subprocess, sys, tempfile, urllib.request
+import datetime, glob, html, json, os, re, shutil, subprocess, sys, tempfile, unicodedata, urllib.request
 
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -54,6 +54,23 @@ def download(url, work):
         video = f"{work}/video.mp4"
         urllib.request.urlretrieve(vurl, video)
     return caption, "", video, meta("og:image") or None
+
+
+def slugify(title):
+    t = title.lower().replace("œ", "oe").replace("æ", "ae")
+    t = unicodedata.normalize("NFKD", t).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", "_", t).strip("_")[:60]
+
+
+def find_slug(url, title, code):
+    """Réutilise le nom d'une recette déjà extraite du même post, sinon dérive un nom du titre."""
+    for f in glob.glob(os.path.join(ROOT, "recettes", "*.json")):
+        try:
+            if json.load(open(f, encoding="utf-8")).get("url") == url:
+                return os.path.splitext(os.path.basename(f))[0]
+        except (OSError, ValueError):
+            pass
+    return slugify(title) or code
 
 
 def duration(video):
@@ -171,7 +188,8 @@ def main():
     if not r.pop("is_recipe"):
         log("attention : Claude estime que ce post n'est pas une recette")
 
-    out_img = os.path.join(ROOT, "recettes", f"{code}.jpg")
+    slug = find_slug(url, r["title"], code)
+    out_img = os.path.join(ROOT, "recettes", f"{slug}.jpg")
     hero = min(max(r.pop("hero_frame"), 1), len(frame_list)) if frame_list else 0
     if video and hero:
         t = frame_list[hero - 1][0]
@@ -182,9 +200,12 @@ def main():
 
     r["url"] = url
     r["added"] = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
-    with open(os.path.join(ROOT, "recettes", f"{code}.json"), "w", encoding="utf-8") as fh:
+    with open(os.path.join(ROOT, "recettes", f"{slug}.json"), "w", encoding="utf-8") as fh:
         json.dump(r, fh, ensure_ascii=False, indent=2)
-    log(f"recette « {r['title']} » écrite : recettes/{code}.json")
+    log(f"recette « {r['title']} » écrite : recettes/{slug}.json")
+    if os.environ.get("GITHUB_OUTPUT"):  # pour que le workflow connaisse l'adresse de la page
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+            fh.write(f"slug={slug}\ntitle={r['title']}\n")
 
 
 if __name__ == "__main__":
