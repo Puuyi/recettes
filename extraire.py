@@ -163,7 +163,10 @@ def ask_claude(caption, author, transcript, frame_list, work):
     cmd = ["claude", "-p", prompt, "--output-format", "json", "--json-schema", json.dumps(SCHEMA),
            "--tools", "Read", "--allowedTools", "Read", "--model", os.environ.get("CLAUDE_MODEL", "opus"),
            "--max-turns", "60", "--no-session-persistence"]
-    p = subprocess.run(cmd, cwd=work, capture_output=True, text=True, timeout=900)
+    env = os.environ.copy()
+    if env.get("CLAUDE_CODE_OAUTH_TOKEN"):  # jeton copié depuis un terminal : retire retours à la ligne et espaces
+        env["CLAUDE_CODE_OAUTH_TOKEN"] = "".join(env["CLAUDE_CODE_OAUTH_TOKEN"].split())
+    p = subprocess.run(cmd, cwd=work, env=env, capture_output=True, text=True, timeout=900)
     if p.returncode != 0:
         sys.exit(f"Claude Code a échoué :\n{p.stderr[-2000:]}\n{p.stdout[-2000:]}")
     out = json.loads(p.stdout)
