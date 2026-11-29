@@ -1,6 +1,6 @@
 {
   "title": "Carbonade flamande",
-  "description": "Une carbonade flamande fondante et peu chère, mijotée à la bière brune et à la bière à la cerise, présentée par Theo Lignani.",
+  "description": "Une carbonade flamande bien fondante, mijotée à la bière brune et à la bière à la cerise avec des morceaux de bœuf peu chers, par Theo Lignani.",
   "quantity": "8 à 10 personnes",
   "preparationTime": "30 min",
   "cookingTime": "3 h",
@@ -16,39 +16,38 @@
     "4 tranches de pain d'épices",
     "Moutarde",
     "1 bouquet garni",
-    "Beurre (environ 5 cubes)",
+    "Beurre (environ 5 cubes, quantité non précisée)",
     "Sel",
-    "Poivre",
-    "Frites maison, pour accompagner"
+    "Poivre"
   ],
   "instructions": [
-    "1. Assaisonne les morceaux de viande (plat de côte et paleron) avec du sel et du poivre.",
-    "2. Fais-les colorer de tous les côtés dans une poêle bien chaude pour créer des sucres.",
-    "3. Pendant ce temps, émince finement les oignons et l'ail.",
-    "4. Dépose la viande colorée dans une cocotte.",
-    "5. Dans la même poêle, fais revenir les oignons, l'ail et quelques morceaux de lard fumé avec le beurre.",
-    "6. Déglace la poêle avec une des bières pour décoller les sucres.",
-    "7. Verse le tout dans la cocotte, puis complète avec le reste de bière jusqu'à hauteur de la viande (3 bières brunes pour 1 bière à la cerise).",
-    "8. Tartine de moutarde quelques tranches de pain d'épices et dépose-les dans la cocotte, côté moutarde dans le jus, avec le bouquet garni.",
-    "9. Laisse mijoter doucement, sur le feu ou au four à 150 °C, au minimum 2 à 3 heures.",
-    "10. Pour une sauce bien épaisse, laisse le jus s'épaissir doucement pendant longtemps.",
-    "11. Sers bien chaud avec des frites maison."
+    "1. Assaisonner les morceaux de plat de côte et de paleron avec du sel et du poivre.",
+    "2. Les faire colorer de tous les côtés dans une poêle bien chaude, pour créer des sucres.",
+    "3. Pendant ce temps, émincer finement les oignons et les gousses d'ail.",
+    "4. Déposer la viande colorée dans une cocotte.",
+    "5. Dans la même poêle, faire revenir les oignons, l'ail et quelques morceaux de lard fumé avec du beurre.",
+    "6. Déglacer la poêle avec une des bières pour décoller les sucs, puis verser le tout dans la cocotte.",
+    "7. Remplir la cocotte avec le reste de bière jusqu'à hauteur de la viande (environ 3 bières brunes pour 1 bière à la cerise).",
+    "8. Tartiner de moutarde les tranches de pain d'épices et les poser dans le jus, côté moutarde vers le bas, avec le bouquet garni.",
+    "9. Laisser mijoter doucement 2 à 3 heures minimum, au four à 150 °C ou sur feu doux. Plus la cuisson est longue, plus la sauce épaissit.",
+    "10. Servir bien chaud avec des frites maison."
   ],
-  "notes": "Quantités tirées de la légende. Le beurre (« 5 cubes ») est cité dans la transcription sans poids précis. Le sel et le poivre sont cités sans quantité. Le temps de cuisson d'environ 3 h au four à 150 °C vient de la légende ; la vidéo dit 2 à 3 h minimum. Le temps de préparation (30 min) est estimé. La vidéo parle de « pâle rond de bœuf » pour le paleron (transcription approximative). Les morceaux utilisés coûtent moins de 15 €/kg selon l'auteur. Variante : mijoter sur le feu à feu doux plutôt qu'au four. Service : avec des frites maison.",
+  "notes": "Le temps de préparation (30 min) est estimé. Les 3 h de cuisson viennent de la légende (« environ 3 heures au four à 150 degrés ») ; dans la vidéo, il est dit 2 à 3 h minimum. Le beurre (« 5 cubes ») vient de la transcription, sans poids précis. Le sel et le poivre sont cités à l'oral. Le chef aime une sauce bien épaisse et laisse donc le jus réduire très longtemps. Il conseille de choisir des morceaux à moins de 15 €/kg. À servir avec des frites maison, éventuellement avec un peu de persil ciselé (visible sur les images).",
   "categories": [
     "Plat"
   ],
   "keywords": [
     "carbonade flamande",
     "bœuf",
-    "bière",
+    "bière brune",
+    "bière à la cerise",
     "mijoté",
     "plat de côte",
     "paleron",
     "pain d'épices",
-    "cuisine du Nord",
+    "cocotte",
     "frites"
   ],
   "url": "https://www.instagram.com/p/DgDO_8fsG4q/",
-  "added": "2026-11-29T10:13:55+00:00"
+  "added": "2026-11-29T10:27:53+00:00"
 }
