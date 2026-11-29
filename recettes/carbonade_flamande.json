@@ -1,12 +1,12 @@
 {
   "title": "Carbonade flamande",
-  "description": "Recette de Theo Lignani (@chef_theo_lignani) sur Instagram.",
+  "description": "Une carbonade flamande très fondante, mijotée à la bière brune et à la bière à la cerise avec des morceaux de bœuf économiques, par Theo Lignani.",
   "quantity": "8 à 10 personnes",
-  "preparationTime": "45 min",
+  "preparationTime": "30 min",
   "cookingTime": "3 h",
-  "totalTime": "225",
+  "totalTime": "210",
   "ingredients": [
-    "1,2 kg de plat de côte",
+    "1,2 kg de plat de côte de bœuf",
     "1,2 kg de paleron de bœuf",
     "4 oignons",
     "4 gousses d'ail",
@@ -16,24 +16,38 @@
     "4 tranches de pain d'épices",
     "Moutarde",
     "1 bouquet garni",
-    "1 belle noix de beurre",
-    "Sel, poivre",
-    "Persil haché (pour servir)",
-    "Frites (pour servir)"
+    "Beurre (environ 5 cubes, quantité à ajuster)",
+    "Sel",
+    "Poivre",
+    "Frites maison, pour accompagner"
   ],
   "instructions": [
-    "1. Couper le plat de côte et le paleron en gros cubes, en gardant le gras et les os du plat de côte. Saler généreusement.",
-    "2. Dans une grande poêle bien chaude, saisir la viande par fournées jusqu'à ce qu'elle soit bien colorée sur toutes les faces. La transférer au fur et à mesure dans une grande cocotte.",
-    "3. Émincer les oignons et hacher l'ail. Les faire revenir dans la même poêle, sans la nettoyer, pour décoller les sucs de la viande.",
-    "4. Ajouter le lard fumé coupé en lardons, puis une belle noix de beurre. Laisser compoter jusqu'à ce que les oignons soient fondants et dorés.",
-    "5. Déglacer avec la bière à la cerise (kriek) et laisser réduire quelques minutes.",
-    "6. Verser les oignons et leur jus sur la viande dans la cocotte, puis couvrir avec la bière brune.",
-    "7. Tartiner généreusement de moutarde les tranches de pain d'épices et les poser sur le dessus, côté moutarde vers le bas. Ajouter le bouquet garni et poivrer.",
-    "8. Cuire environ 3 heures au four à 150 °C, ou à feu doux sur le feu : le pain d'épices fond et épaissit la sauce, la viande doit s'effilocher à la fourchette.",
-    "9. Retirer le bouquet garni, rectifier l'assaisonnement. Servir parsemé de persil, avec des frites."
+    "1. Coupe le plat de côte et le paleron en morceaux, puis assaisonne-les de sel et de poivre.",
+    "2. Fais colorer les morceaux de tous les côtés dans une poêle bien chaude, pour créer des sucres. Dépose la viande colorée dans une cocotte.",
+    "3. Pendant ce temps, émince finement les oignons et les gousses d'ail.",
+    "4. Dans la même poêle, fais revenir les oignons, l'ail et quelques morceaux de lard fumé avec du beurre.",
+    "5. Déglace la poêle avec une des bières pour décoller les sucres, puis verse le tout dans la cocotte.",
+    "6. Remplis la cocotte avec le reste des bières jusqu'à hauteur de la viande, en comptant 3 bières brunes pour 1 bière à la cerise.",
+    "7. Étale de la moutarde sur les tranches de pain d'épices et dépose-les dans la cocotte, côté moutarde dans le jus. Ajoute un beau bouquet garni.",
+    "8. Laisse mijoter doucement 2 à 3 heures minimum, au four à 150 °C ou sur le feu à feu doux.",
+    "9. Pour une sauce bien épaisse, laisse le jus épaissir doucement pendant longtemps.",
+    "10. Sers bien chaud avec des frites maison."
   ],
-  "notes": "Étapes relevées dans la vidéo du reel (oignons dans les sucs de la viande, lardons et beurre, déglaçage à la kriek, bière brune, pain d'épices à la moutarde) et cuisson indiquée dans la légende. Bières utilisées dans la vidéo : Lindemans Kriek et Pelforth brune. L'ail figure dans la liste mais n'apparaît pas à l'image : il est ajouté avec les oignons.",
+  "notes": "Les quantités viennent de la légende. Le beurre (« 5 cubes ») est cité à l'oral sans quantité précise, donc à ajuster. Le sel et le poivre sont cités à l'oral sans quantité. La durée de 3 h au four à 150 °C vient de la légende. La transcription indique 2 à 3 h minimum, et plus longtemps si tu veux une sauce épaisse. Le temps de préparation (30 min) est une estimation. L'auteur conseille des morceaux peu chers, en dessous de 15 € le kilo. Il propose de mélanger plat de côte et paleron. La cuisson peut se faire au four ou à feu doux sur le feu. Sers avec des frites maison. Du persil ciselé ou une herbe fraîche semble ajouté sur le plat fini, d'après l'image (non cité à l'oral).",
+  "categories": [
+    "Plat"
+  ],
+  "keywords": [
+    "carbonade flamande",
+    "bœuf",
+    "bière",
+    "plat mijoté",
+    "paleron",
+    "plat de côte",
+    "pain d'épices",
+    "cuisine du Nord",
+    "Theo Lignani"
+  ],
   "url": "https://www.instagram.com/p/DgDO_8fsG4q/",
-  "categories": ["Plat"],
-  "keywords": ["boeuf", "bière", "mijoté", "flamand"]
+  "added": "2026-11-29T09:50:33+00:00"
 }
