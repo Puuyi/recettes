@@ -50,6 +50,8 @@ def page(slug, r):
         "isBasedOn": r.get("url", ""),
     }
     ld = {k: v for k, v in ld.items() if v}
+    # « < » échappé : un texte de recette contenant </script> ne peut pas injecter de code dans la page.
+    ld_json = json.dumps(ld, ensure_ascii=False, indent=1).replace("<", "\\u003c")
     e = html.escape
     times = " · ".join(
         f"{lab} : {e(r[k])}" for lab, k in
@@ -58,6 +60,7 @@ def page(slug, r):
     return f"""<!doctype html>
 <html lang="fr"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
 <title>{e(r['title'])}</title>
 <meta name="description" content="{e(r.get('description', ''))}">
 <meta property="og:type" content="article">
@@ -66,7 +69,7 @@ def page(slug, r):
 <meta property="og:image" content="{img}">
 <meta property="og:url" content="{url}">
 <script type="application/ld+json">
-{json.dumps(ld, ensure_ascii=False, indent=1)}
+{ld_json}
 </script>
 <style>
 body{{font:17px/1.55 system-ui,sans-serif;max-width:680px;margin:0 auto;padding:16px;color:#222;background:#fffdf8}}
@@ -91,6 +94,7 @@ h1{{margin:.6em 0 .2em}} .meta{{color:#666}} li{{margin:.3em 0}}
 
 OUT.mkdir(exist_ok=True)
 (OUT / ".nojekyll").write_text("")
+(OUT / "robots.txt").write_text("User-agent: *\nDisallow: /\n")
 items = []
 recipes = [(f.stem, json.load(open(f, encoding="utf-8"))) for f in SRC.glob("*.json")]
 recipes.sort(key=lambda x: x[1].get("added", ""), reverse=True)  # plus récentes en premier
@@ -102,7 +106,7 @@ for slug, r in recipes:
         shutil.copy(SRC / f"{slug}.jpg", d / f"{slug}.jpg")
     items.append(f'<li><a href="{slug}/">{html.escape(r["title"])}</a></li>')
 (OUT / "index.html").write_text(
-    '<!doctype html><html lang="fr"><head><meta charset="utf-8">'
+    '<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">'
     '<meta name="viewport" content="width=device-width,initial-scale=1"><title>Recettes</title>'
     '<style>body{font:17px/1.6 system-ui,sans-serif;max-width:680px;margin:0 auto;padding:16px}</style>'
     f'</head><body><h1>Recettes</h1><p><a href="ajouter/">+ Ajouter une recette</a></p><ul>{"".join(items)}</ul></body></html>', encoding="utf-8")

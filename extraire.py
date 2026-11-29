@@ -168,12 +168,22 @@ def ask_claude(caption, author, transcript, frame_list, work):
     prompt = (SYSTEM + "\n\nDans le dossier courant : post.txt (légende et transcription) et les images de la vidéo :\n"
               + "\n".join(imgs) + "\n\nLis post.txt puis regarde toutes les images, et rédige la fiche recette.")
     cmd = ["claude", "-p", prompt, "--output-format", "json", "--json-schema", json.dumps(SCHEMA),
-           "--tools", "Read", "--allowedTools", "Read", "--model", os.environ.get("CLAUDE_MODEL", "opus"),
+           # Sécurité : la légende d'un post est un texte inconnu qui pourrait contenir des instructions.
+           # Claude ne peut donc que lire, et seulement les fichiers du dossier de travail (pas /proc, pas ~).
+           "--tools", "Read", "--allowedTools", "Read(./**)",
+           "--disallowedTools", "Read(/proc/**)", "Read(/home/**)", "Read(~/**)", "Read(/etc/**)",
+           "--permission-prompts", "none",
+           "--model", os.environ.get("CLAUDE_MODEL", "opus"),
            "--max-turns", "60", "--no-session-persistence"]
-    env = os.environ.copy()
-    if env.get("CLAUDE_CODE_OAUTH_TOKEN"):  # jeton copié depuis un terminal : retire retours à la ligne et espaces
-        env["CLAUDE_CODE_OAUTH_TOKEN"] = "".join(env["CLAUDE_CODE_OAUTH_TOKEN"].split())
+    # Environnement minimal : seul le jeton Claude est transmis (nettoyé des retours à la ligne).
+    token = "".join(os.environ.get("CLAUDE_CODE_OAUTH_TOKEN", "").split())
+    env = {k: os.environ[k] for k in ("PATH", "HOME", "LANG", "TMPDIR") if k in os.environ}
+    if token:
+        env["CLAUDE_CODE_OAUTH_TOKEN"] = token
     p = subprocess.run(cmd, cwd=work, env=env, capture_output=True, text=True, timeout=900)
+    leak = re.compile(r"sk-ant-|github_pat_|gh[pousr]_[A-Za-z0-9]{20}")
+    if (token and token[-12:] in p.stdout) or leak.search(p.stdout):
+        sys.exit("Réponse bloquée : elle semble contenir un jeton secret. Rien n'est publié.")
     if p.returncode != 0:
         sys.exit(f"Claude Code a échoué :\n{p.stderr[-2000:]}\n{p.stdout[-2000:]}")
     out = json.loads(p.stdout)
