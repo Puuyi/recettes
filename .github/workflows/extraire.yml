@@ -1,6 +1,11 @@
 name: Extraire une recette
 
+# Deux façons de lancer :
+#  - créer une issue dont le titre (ou le texte) contient le lien Instagram (réservé au propriétaire du dépôt) ;
+#  - Actions > « Extraire une recette » > Run workflow, avec le lien.
 on:
+  issues:
+    types: [opened]
   workflow_dispatch:
     inputs:
       url:
@@ -9,6 +14,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: recettes
@@ -16,10 +22,24 @@ concurrency:
 
 jobs:
   extraire:
+    # Une issue ouverte par un autre compte ne déclenche rien (pas de consommation de ton abonnement Claude).
+    if: github.event_name == 'workflow_dispatch' || github.event.issue.user.login == github.repository_owner
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+
+      - name: Trouver le lien Instagram
+        id: lien
+        env:
+          INPUT_URL: ${{ inputs.url }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: |
+          URL=$(printf '%s\n%s\n%s\n' "$INPUT_URL" "$ISSUE_TITLE" "$ISSUE_BODY" \
+            | grep -oE 'https?://(www\.)?instagram\.com/[A-Za-z0-9_./-]*(p|reel|reels|tv)/[A-Za-z0-9_-]+' | head -1)
+          if [ -z "$URL" ]; then echo "Aucun lien Instagram trouvé dans la demande."; exit 1; fi
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-python@v5
         with:
@@ -41,16 +61,44 @@ jobs:
           key: whisper-small-v1
 
       - name: Extraction
+        id: extraction
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          URL: ${{ inputs.url }}
+          # Sonnet suffit pour rédiger une fiche et consomme moins de ton abonnement que Opus.
+          CLAUDE_MODEL: sonnet
+          URL: ${{ steps.lien.outputs.url }}
         run: python extraire.py "$URL"
 
       - name: Publication
+        env:
+          URL: ${{ steps.lien.outputs.url }}
         run: |
           python build_site.py https://puuyi.github.io/recettes
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add recettes docs
-          git commit -m "Recette : ${{ inputs.url }}" || exit 0
+          git commit -m "Recette : $URL" || exit 0
           git pull --rebase -q && git push -q
+
+      - name: Répondre dans l'issue
+        if: github.event_name == 'issues' && success()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE: ${{ github.event.issue.number }}
+          SLUG: ${{ steps.extraction.outputs.slug }}
+          TITLE: ${{ steps.extraction.outputs.title }}
+        run: |
+          PAGE="https://puuyi.github.io/recettes/$SLUG/"
+          BODY=$(printf 'Recette « %s » publiée.\n\nURL à coller dans My Recipe Box (Ajouter depuis internet) :\n\n%s\n\nLa page peut mettre 1 à 2 minutes à apparaître.' "$TITLE" "$PAGE")
+          gh api "repos/${GITHUB_REPOSITORY}/issues/${ISSUE}/comments" -f body="$BODY"
+          gh api -X PATCH "repos/${GITHUB_REPOSITORY}/issues/${ISSUE}" -f state=closed
+
+      - name: Signaler l'échec dans l'issue
+        if: github.event_name == 'issues' && failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE: ${{ github.event.issue.number }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh api "repos/${GITHUB_REPOSITORY}/issues/${ISSUE}/comments" \
+            -f body="L'extraction a échoué. Détails : $RUN"
