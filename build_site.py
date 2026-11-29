@@ -92,8 +92,9 @@ h1{{margin:.6em 0 .2em}} .meta{{color:#666}} li{{margin:.3em 0}}
 OUT.mkdir(exist_ok=True)
 (OUT / ".nojekyll").write_text("")
 items = []
-for f in sorted(SRC.glob("*.json")):
-    slug, r = f.stem, json.load(open(f, encoding="utf-8"))
+recipes = [(f.stem, json.load(open(f, encoding="utf-8"))) for f in SRC.glob("*.json")]
+recipes.sort(key=lambda x: x[1].get("added", ""), reverse=True)  # plus récentes en premier
+for slug, r in recipes:
     d = OUT / slug
     d.mkdir(exist_ok=True)
     (d / "index.html").write_text(page(slug, r), encoding="utf-8")
